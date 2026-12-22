@@ -1,0 +1,66 @@
+name: Deploy VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-vps:
+    name: Deploy na VPS (mkt-local.monkeylab.com.br)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar credenciais de produção
+        env:
+          KEY: ${{ secrets.TAILSCALE_AUTHKEY }}
+          CLIENT: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY || secrets.VPS_BIGDEVZ }}
+        run: |
+          if [[ -z "$SSH_KEY" || ( -z "$KEY" && ( -z "$CLIENT" || -z "$SECRET" ) ) ]]; then
+            echo "Erro: configure VPS_SSH_KEY (ou VPS_BIGDEVZ) e TAILSCALE_AUTHKEY (ou TS_OAUTH_CLIENT_ID + TS_OAUTH_SECRET) nos Secrets do repositório."
+            exit 1
+          fi
+
+      - name: Conectar à Tailscale
+        timeout-minutes: 2
+        uses: tailscale/github-action@v3
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+          oauth-client-id: ${{ !secrets.TAILSCALE_AUTHKEY && secrets.TS_OAUTH_CLIENT_ID || '' }}
+          oauth-secret: ${{ !secrets.TAILSCALE_AUTHKEY && secrets.TS_OAUTH_SECRET || '' }}
+          tags: ${{ !secrets.TAILSCALE_AUTHKEY && 'tag:ci-deploy' || '' }}
+
+      - name: Atualizar e subir container na VPS via SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_USER: ${{ secrets.VPS_SSH_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY || secrets.VPS_BIGDEVZ }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VPS_HOST="${VPS_HOST:-100.90.8.15}"
+          VPS_SSH_USER="${VPS_SSH_USER:-jeann}"
+          VPS_SSH_PORT="${VPS_SSH_PORT:-22}"
+
+          mkdir -p ~/.ssh
+          echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "100.90.8.15 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOttXCeXd5LtLDJ6XRhW948AIus1NvbuUJyeYAD7KMW4" >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -p "$VPS_SSH_PORT" "$VPS_SSH_USER@$VPS_HOST" \
+            "cd /srv/mkt-local && git pull --ff-only origin main && docker compose -f docker-compose.prod.yml up -d --build"
+
+      - name: Confirmar aplicação pública no ar
+        run: |
+          curl -fsSL --retry 4 --retry-delay 2 --max-time 15 https://mkt-local.monkeylab.com.br/ -o /dev/null
