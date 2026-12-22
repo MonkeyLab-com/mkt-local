@@ -10,7 +10,9 @@ import { ResumoAvaliacoes } from '@/components/vitrine/AvaliacoesLoja';
 import { MODO_DEMO } from '@/lib/demo';
 import { reais } from '@/lib/regras/dinheiro';
 import { disponibilidadePublica } from '@/lib/regras/disponibilidade';
+import { perguntasDaLoja } from '@/lib/regras/perguntas';
 import { usePainel } from '@/stores/painel';
+import { usePerguntas } from '@/stores/perguntas';
 import { AguardaPainel, TabelaPedidos, TituloPainel, avisar } from './Comum';
 import { NumeroAnimado } from './IndicadoresAnimados';
 import { useLojaPainel } from './PainelContexto';
@@ -42,6 +44,8 @@ function VisaoGeralConteudo() {
     (o) => o.status === 'pagamento_confirmado' || o.status === 'em_separacao',
   ).length;
   const baixo = s.estoque.filter((e) => e.saldo <= e.minimo).length;
+  const todasPerguntas = usePerguntas((x) => x.perguntas);
+  const semResposta = perguntasDaLoja(todasPerguntas, loja.id).pendentes.length;
   const data = hoje();
 
   const tarefa = (icone: NomeIcone, texto: string, href: string) => (
@@ -152,6 +156,12 @@ function VisaoGeralConteudo() {
           `${aSeparar} ${aSeparar === 1 ? 'pedido esperando' : 'pedidos esperando'} separação`,
           '/painel/pedidos',
         )}
+        {semResposta > 0 &&
+          tarefa(
+            'chat',
+            `${semResposta} ${semResposta === 1 ? 'pergunta de comprador' : 'perguntas de compradores'} sem resposta`,
+            '/painel/perguntas',
+          )}
         {tarefa(
           'box',
           `${baixo} ${baixo === 1 ? 'produto' : 'produtos'} com estoque baixo ou zerado`,

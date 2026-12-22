@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Icone } from '@/components/ui/Icone';
+import { faixasValidas, quantidadeMaxima } from '@/lib/regras/atacado';
 import { desconto, reais } from '@/lib/regras/dinheiro';
 import { textoChegada, type ItemVitrine } from '@/lib/vitrine';
 import { ArteProduto, capaDe } from './ArteProduto';
@@ -13,6 +14,7 @@ import { AcoesCartao } from './AcoesCartao';
 export function CartaoProduto({ item, patrocinado = false }: { item: ItemVitrine; patrocinado?: boolean }) {
   const { produto: p, loja, categoria } = item;
   const off = desconto(p);
+  const atacado = faixasValidas(p)[0];
   const esgotado = p.disponibilidade === 'indisponivel';
 
   return (
@@ -62,6 +64,11 @@ export function CartaoProduto({ item, patrocinado = false }: { item: ItemVitrine
             {reais(p.precoCentavos)}
             {off > 0 && <span className="ml-1 font-ui text-[13px] font-bold text-verde">{off}% OFF</span>}
           </span>
+          {atacado && (
+            <span className="text-xs font-semibold text-azul">
+              Atacado: {reais(atacado.precoCentavos)} a partir de {atacado.quantidadeMinima} un.
+            </span>
+          )}
           <span className="text-xs font-semibold text-verde-texto">{textoChegada(loja.prazo)}</span>
           <span className="flex items-center gap-1 text-xs text-grafite-2">
             <Icone nome="store" tamanho="sm" />
@@ -75,6 +82,7 @@ export function CartaoProduto({ item, patrocinado = false }: { item: ItemVitrine
         temVariacao={!!p.variacao || p.kit?.tipo === 'aberto'}
         nomeVariacao={p.kit?.tipo === 'aberto' ? 'os itens do kit' : p.variacao?.nome}
         esgotado={esgotado}
+        maximo={quantidadeMaxima(p)}
       />}
     </div>
   );

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { GaleriaProduto } from '@/components/produto/GaleriaProduto';
 import { PainelCompra } from '@/components/produto/PainelCompra';
+import { PerguntasProduto } from '@/components/produto/PerguntasProduto';
 import { ProdutoLocal } from '@/components/produto/ProdutoLocal';
 import { StatusDisponibilidade } from '@/components/ui/Basicos';
 import { Icone } from '@/components/ui/Icone';
@@ -12,7 +13,7 @@ import { AvatarLoja } from '@/components/vitrine/CartaoLoja';
 import { SecaoCarrossel } from '@/components/vitrine/SecaoCarrossel';
 import { SeloLoja } from '@/components/vitrine/SeloLoja';
 import { CategoriaNome, MigalhasProduto } from '@/components/vitrine/CategoriaNome';
-import { ResumoAvaliacoes } from '@/components/vitrine/AvaliacoesLoja';
+import { AvaliacaoDaLoja, ResumoAvaliacoes } from '@/components/vitrine/AvaliacoesLoja';
 import { api } from '@/lib/api';
 import { ROTULO_DISPONIBILIDADE } from '@/lib/regras/disponibilidade';
 import { desconto, reais } from '@/lib/regras/dinheiro';
@@ -61,6 +62,8 @@ export default async function PaginaProduto({ params }: Props) {
   if (!d && id.startsWith('novo-')) return <ProdutoLocal id={id} categorias={categorias} lojas={lojas} />;
   if (!d) notFound();
   const { produto: p, loja, categoria: c } = d;
+  const comentarios = await api.lojas.avaliacoes(slug, loja.id);
+  const lojaComVendas = lojas.find((l) => l.id === loja.id) ?? loja;
   const off = desconto(p);
 
   // Dados estruturados de produto para o Google (rich results).
@@ -119,7 +122,9 @@ export default async function PaginaProduto({ params }: Props) {
             <Link href={`/loja/${loja.id}`} className="inline-flex items-center gap-1 text-[13px]">
               Vendido por <b>{loja.nome}</b>
             </Link>
-            <ResumoAvaliacoes loja={lojas.find((l) => l.id === loja.id) ?? loja} />
+            <a href="#avaliacao-loja" className="flex min-h-toque items-center self-start lg:min-h-0">
+              <ResumoAvaliacoes loja={lojaComVendas} />
+            </a>
           </div>
 
           <div className="flex flex-col gap-0.5">
@@ -199,6 +204,9 @@ export default async function PaginaProduto({ params }: Props) {
           ))}
         </div>
       </section>
+
+      <AvaliacaoDaLoja loja={lojaComVendas} comentarios={comentarios} />
+      <PerguntasProduto produtoId={p.id} produtoNome={p.nome} lojaId={loja.id} lojaNome={loja.nome} />
 
       <SecaoCarrossel
         id="mais-loja"

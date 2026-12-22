@@ -2,6 +2,7 @@
 
 import { useCaminho } from '@/hooks/useCaminho';
 import { useEffect } from 'react';
+import { useAtacado } from '@/stores/atacado';
 import { useComprador } from '@/stores/comprador';
 import { useLogos } from '@/stores/logos';
 
@@ -17,6 +18,7 @@ export function Hidratar() {
   const path = useCaminho();
   useEffect(() => {
     void useComprador.persist.rehydrate();
+    void useAtacado.persist.rehydrate(); // faixas de atacado salvas no painel
     void useLogos.persist.rehydrate(); // só as logos das lojas (o estado do painel não é lido na vitrine)
   }, []);
 

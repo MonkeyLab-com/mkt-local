@@ -4,13 +4,38 @@ import Link from 'next/link';
 import { useTenant } from '@/components/providers/TenantProvider';
 import { CabecalhoPagina, CaixaVazia, StatusDisponibilidade } from '@/components/ui/Basicos';
 import { Icone } from '@/components/ui/Icone';
+import { SeletorQuantidade } from '@/components/ui/SeletorQuantidade';
 import { ArteProduto, capaDe } from '@/components/vitrine/ArteProduto';
 import { BarraFreteGratis } from '@/components/vitrine/BarraFreteGratis';
 import { AvatarLoja } from '@/components/vitrine/CartaoLoja';
 import { SugestoesDaPesquisa } from '@/components/vitrine/SugestoesDaPesquisa';
-import { useSacolaDetalhada } from '@/hooks/useSacolaDetalhada';
+import { useSacolaDetalhada, type LinhaSacola } from '@/hooks/useSacolaDetalhada';
+import { faixasValidas, proximaFaixa, quantidadeMaxima } from '@/lib/regras/atacado';
 import { reais } from '@/lib/regras/dinheiro';
 import { totalItens, useComprador } from '@/stores/comprador';
+
+/** Preço de atacado aplicado e quanto falta para a próxima faixa. */
+function AvisoAtacado({ linha: l }: { linha: LinhaSacola }) {
+  if (!faixasValidas(l.produto).length) return null;
+  const noAtacado = l.precoUnitario < l.produto.precoCentavos;
+  const proxima = proximaFaixa(l.produto, l.quantidadeDoProduto);
+  return (
+    <span className="flex flex-col text-xs" aria-live="polite">
+      {noAtacado && (
+        <b className="text-verde-texto">
+          Preço de atacado: {reais(l.precoUnitario)} cada · você economiza{' '}
+          {reais((l.produto.precoCentavos - l.precoUnitario) * l.item.quantidade)}
+        </b>
+      )}
+      {proxima && (
+        <span className="text-grafite-2">
+          Leve mais {proxima.quantidadeMinima - l.quantidadeDoProduto} e pague {reais(proxima.precoCentavos)}{' '}
+          cada.
+        </span>
+      )}
+    </span>
+  );
+}
 
 /**
  * Sacola multiloja (protótipo: vSacola). O visitante monta sem conta; para fechar,
@@ -22,7 +47,7 @@ export function Sacola() {
   const itens = useComprador((s) => s.itens);
   const usuario = useComprador((s) => s.usuario);
   const { grupos, subtotal, carregando } = useSacolaDetalhada();
-  const { alterarQuantidade, remover, avisar } = useComprador.getState();
+  const { definirQuantidade, remover, avisar } = useComprador.getState();
 
   if (!hidratado || (carregando && itens.length)) return <div className="min-h-[50vh]" aria-busy="true" />;
   if (!itens.length)
@@ -115,27 +140,18 @@ export function Sacola() {
                     )}
                     <StatusDisponibilidade disp={l.produto.disponibilidade} className="self-start" />
                     <div className="flex flex-wrap items-center justify-between gap-2.5">
-                      <div className="quantidade">
-                        <button
-                          type="button"
-                          aria-label="Diminuir"
-                          onClick={() => alterarQuantidade(l.item.chave, -1)}
-                        >
-                          <Icone nome="minus" />
-                        </button>
-                        <span aria-live="polite">{l.item.quantidade}</span>
-                        <button
-                          type="button"
-                          aria-label="Aumentar"
-                          onClick={() => alterarQuantidade(l.item.chave, 1)}
-                        >
-                          <Icone nome="plus" />
-                        </button>
-                      </div>
+                      <SeletorQuantidade
+                        valor={l.item.quantidade}
+                        maximo={quantidadeMaxima(l.produto)}
+                        digitavel={faixasValidas(l.produto).length > 0}
+                        rotulo={`Quantidade de ${l.produto.nome}${l.item.opcao ? ` ${l.item.opcao}` : ''}`}
+                        mudar={(n) => definirQuantidade(l.item.chave, n, quantidadeMaxima(l.produto))}
+                      />
                       <b className="font-titulo text-lg text-marinho">
                         {reais(l.precoUnitario * l.item.quantidade)}
                       </b>
                     </div>
+                    <AvisoAtacado linha={l} />
                     <button
                       type="button"
                       className="btn btn-sm self-start bg-transparent px-0 text-grafite-2"

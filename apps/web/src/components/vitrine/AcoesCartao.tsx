@@ -15,12 +15,14 @@ export function AcoesCartao({
   temVariacao,
   nomeVariacao,
   esgotado,
+  maximo,
 }: {
   produtoId: string;
   nome: string;
   temVariacao: boolean;
   nomeVariacao?: string;
   esgotado: boolean;
+  maximo?: number;
 }) {
   const router = useRouter();
   const favorito = useComprador((s) => s.hidratado && s.favoritos.includes(produtoId));
@@ -32,7 +34,7 @@ export function AcoesCartao({
       avisar(`Escolha ${nomeVariacao?.toLowerCase() ?? 'uma opção'} para adicionar.`);
       return;
     }
-    adicionar(produtoId, null, 1, nome);
+    adicionar(produtoId, null, 1, nome, undefined, maximo);
   };
 
   return (

@@ -48,12 +48,13 @@ export function FiltrosVitrine({
       {chip('Chega hoje', alterna('hoje'), f === 'hoje', 'truck')}
       {chip('Retirada na loja', alterna('retirada'), f === 'retirada', 'store')}
       {chip('Lojas oficiais', alterna('oficial'), f === 'oficial', 'shield')}
+      {chip('Atacado', alterna('atacado'), f === 'atacado', 'box')}
     </div>
   );
 }
 
 const ORDENS: Ordem[] = ['vendidos', 'menor', 'desconto'];
-const FILTROS: Filtro[] = ['hoje', 'retirada', 'oficial'];
+const FILTROS: Filtro[] = ['hoje', 'retirada', 'oficial', 'atacado'];
 
 /** Lê ord/f da URL de forma segura (valores desconhecidos são ignorados). */
 export function lerFiltros(sp: Record<string, string | string[] | undefined>, ordPadrao: Ordem = 'vendidos') {

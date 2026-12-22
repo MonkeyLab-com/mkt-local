@@ -2,8 +2,18 @@
  * Regras do editor de produto do lojista (CLAUDE.md §7.3, §5.3, §13.8 e §16).
  * O servidor repete todas; o front só evita o envio de um cadastro inválido.
  */
+import { erroAtacado } from './atacado';
 import { kitValido, MAX_MIDIAS } from './kits';
-import type { ArquivoDigital, AtributoProduto, Categoria, Centavos, Kit, Midia, Produto } from '@/types/domain';
+import type {
+  ArquivoDigital,
+  AtributoProduto,
+  Categoria,
+  Centavos,
+  FaixaAtacado,
+  Kit,
+  Midia,
+  Produto,
+} from '@/types/domain';
 
 export type TipoProduto = 'simples' | 'variacoes' | 'kit' | 'digital';
 
@@ -26,6 +36,7 @@ export interface RascunhoProduto {
   tipo: TipoProduto;
   precoCentavos: Centavos;
   precoDeCentavos: Centavos | null;
+  atacado?: FaixaAtacado[];
   sku: string;
   gtin: string;
   saldo: number;
@@ -51,7 +62,7 @@ export const CAMPOS_EDITORIAIS = [
   'digital',
 ] as const;
 /** Campos que valem na hora, sem moderação (§7.3). */
-export const CAMPOS_IMEDIATOS = ['precoCentavos', 'precoDeCentavos', 'saldo', 'minimo'] as const;
+export const CAMPOS_IMEDIATOS = ['precoCentavos', 'precoDeCentavos', 'atacado', 'saldo', 'minimo'] as const;
 
 const ROTULO: Record<string, string> = {
   nome: 'nome',
@@ -67,6 +78,7 @@ const ROTULO: Record<string, string> = {
   digital: 'arquivo digital',
   precoCentavos: 'preço',
   precoDeCentavos: 'preço "de"',
+  atacado: 'preço de atacado',
   saldo: 'estoque',
   minimo: 'estoque mínimo',
 };
@@ -78,7 +90,15 @@ export function separarAlteracoes(antes: RascunhoProduto, depois: RascunhoProdut
   const semSaldo = (v: RascunhoProduto['variacao']) =>
     v && { nome: v.nome, opcoes: v.opcoes.map(({ nome, sku }) => ({ nome, sku })) };
   const valor = (r: RascunhoProduto, c: keyof RascunhoProduto) =>
-    JSON.stringify(c === 'variacao' ? semSaldo(r.variacao) : c === 'saldo' ? saldosPorOpcao(r) : r[c]);
+    JSON.stringify(
+      c === 'variacao'
+        ? semSaldo(r.variacao)
+        : c === 'saldo'
+          ? saldosPorOpcao(r)
+          : c === 'atacado'
+            ? (r.atacado ?? [])
+            : r[c],
+    );
   const mudou = (c: keyof RascunhoProduto) => valor(antes, c) !== valor(depois, c);
   return {
     editoriais: CAMPOS_EDITORIAIS.filter(mudou),
@@ -127,6 +147,8 @@ export function errosProduto(
   if (!(r.precoCentavos > 0)) e.precoCentavos = 'Informe um preço maior que zero.';
   if (r.precoDeCentavos !== null && !(r.precoDeCentavos > r.precoCentavos))
     e.precoDeCentavos = 'O preço "de" precisa ser maior que o preço de venda.';
+  const atacado = erroAtacado(r.atacado ?? [], r.precoCentavos);
+  if (atacado) e.atacado = atacado;
   if (r.gtin.trim() && !gtinValido(r.gtin)) e.gtin = 'Código de barras inválido (confira os dígitos).';
   if (!r.midias.length) e.midias = 'Envie pelo menos uma foto.';
   else if (r.midias.length > MAX_MIDIAS) e.midias = `No máximo ${MAX_MIDIAS} fotos e vídeos.`;
@@ -267,6 +289,7 @@ export function rascunhoDeProduto(
     tipo: p.kit ? 'kit' : p.digital ? 'digital' : p.variacao ? 'variacoes' : 'simples',
     precoCentavos: p.precoCentavos,
     precoDeCentavos: p.precoDeCentavos,
+    atacado: (p.atacado ?? []).map((f) => ({ ...f })),
     sku,
     gtin: '',
     saldo,

@@ -17,6 +17,7 @@ const ITENS: Array<[string, NomeIcone, string]> = [
   ['', 'chart', 'Visão geral'],
   ['pedidos', 'receipt', 'Pedidos'],
   ['conversas', 'chat', 'Conversas'],
+  ['perguntas', 'info', 'Perguntas'],
   ['produtos', 'tag', 'Produtos'],
   ['estoque', 'box', 'Estoque e integração'],
   ['anuncios', 'megaphone', 'Anúncios'],
