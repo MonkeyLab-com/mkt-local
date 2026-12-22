@@ -53,13 +53,14 @@ jobs:
           VPS_SSH_PORT="${VPS_SSH_PORT:-22}"
 
           mkdir -p ~/.ssh
-          echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           echo "100.90.8.15 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOttXCeXd5LtLDJ6XRhW948AIus1NvbuUJyeYAD7KMW4" >> ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
+          SHORT_SHA="${GITHUB_SHA:0:7}"
           ssh -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -p "$VPS_SSH_PORT" "$VPS_SSH_USER@$VPS_HOST" \
-            "cd /srv/mkt-local && git pull --ff-only origin main && docker compose -f docker-compose.prod.yml up -d --build"
+            "cd /srv/mkt-local && GITHUB_ACTOR='$GITHUB_ACTOR' notify-deploy start -p mkt-local -b main -c '$SHORT_SHA' -m 'Iniciando deploy na VPS' && if git pull --ff-only origin main && docker compose -f docker-compose.prod.yml up -d --build; then GITHUB_ACTOR='$GITHUB_ACTOR' notify-deploy success -p mkt-local -b main -c '$SHORT_SHA' -m 'Deploy concluído em https://mkt-local.monkeylab.com.br'; else GITHUB_ACTOR='$GITHUB_ACTOR' notify-deploy error -p mkt-local -b main -c '$SHORT_SHA' -m 'Falha no deploy em mkt-local.monkeylab.com.br'; exit 1; fi"
 
       - name: Confirmar aplicação pública no ar
         run: |
