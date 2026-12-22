@@ -96,6 +96,12 @@ export interface Variacao {
 /** Atributos informados pela loja e usados como filtros do catálogo. */
 export interface AtributoProduto { nome: string; valor: string }
 
+/** Atacado: a partir de `quantidadeMinima` unidades, cada uma sai por `precoCentavos`. */
+export interface FaixaAtacado {
+  quantidadeMinima: number;
+  precoCentavos: Centavos;
+}
+
 export interface Produto {
   id: string;
   nome: string;
@@ -103,6 +109,8 @@ export interface Produto {
   categoriaId: string;
   precoCentavos: Centavos;
   precoDeCentavos: Centavos | null;
+  /** Faixas de atacado definidas pela loja. Vazio ou ausente = só varejo. */
+  atacado?: FaixaAtacado[];
   disponibilidade: Disponibilidade;
   variacao: Variacao | null;
   kit: Kit | null;
@@ -231,6 +239,26 @@ export interface ItemPedido {
   precoUnitarioCentavos: Centavos;
   opcao: string | null;
   digital: ArquivoDigital | null;
+}
+
+/* ---------- Perguntas sobre o produto ---------- */
+/** Fica pública só depois da resposta da loja. O autor nunca é exibido (LGPD). */
+export interface PerguntaProduto {
+  id: string;
+  produtoId: string;
+  produtoNome: string;
+  lojaId: string;
+  autorId: string;
+  texto: string;
+  criadaEm: string; // ISO
+  resposta?: { texto: string; respondidaEm: string };
+}
+
+/** Comentário publicado de uma avaliação de loja, sem identificar o comprador. */
+export interface ComentarioLoja {
+  id: string;
+  nota: number;
+  comentario: string;
 }
 
 /* ---------- Chat pós-compra (PRD-13) ---------- */

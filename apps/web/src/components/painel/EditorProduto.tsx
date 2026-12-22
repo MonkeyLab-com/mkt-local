@@ -28,6 +28,7 @@ import {
 import { usePainel } from '@/stores/painel';
 import type { Kit } from '@/types/domain';
 import { AguardaPainel, avisar, TituloPainel } from './Comum';
+import { EditorAtacado } from './EditorAtacado';
 import { useLojaPainel } from './PainelContexto';
 
 /** Faixa de ofertas equivalentes (mesmo GTIN) no marketplace — exemplo fixo da demo (CLAUDE.md §16). */
@@ -48,6 +49,7 @@ const normalizar = (r: RascunhoProduto): RascunhoProduto => ({
   variacao: r.tipo === 'variacoes' ? r.variacao : null,
   kit: r.tipo === 'kit' ? r.kit : null,
   digital: r.tipo === 'digital' ? r.digital : null,
+  atacado: r.tipo === 'simples' || r.tipo === 'variacoes' ? (r.atacado ?? []) : [],
   saldo: r.tipo === 'simples' ? r.saldo : r.tipo === 'variacoes' ? saldoTotal(r) : 0,
 });
 
@@ -105,17 +107,19 @@ function Carregar({ produtoId }: { produtoId?: string }) {
         }
       />
     );
-  const publicado =
+  // Edição salva antes do atacado existir: parte das faixas do catálogo.
+  const comFaixas = (r: RascunhoProduto) => ({ ...r, atacado: r.atacado ?? produto?.atacado ?? [] });
+  const publicado = comFaixas(
     edicao?.atual ??
     rascunhoDeProduto(
       produto!,
       estoque.find((e) => e.produtoId === produtoId),
-    );
+    ));
   return (
     <Formulario
       key={produtoId}
       publicado={publicado}
-      inicial={edicao?.emAnalise ?? publicado}
+      inicial={edicao?.emAnalise ? comFaixas(edicao.emAnalise) : publicado}
       pendentes={edicao?.pendentes ?? []}
       novo={edicao?.novo ?? false}
       reprovacao={edicao?.reprovacao}
@@ -700,6 +704,14 @@ function Formulario({
               </div>
             )}
           </div>
+
+          {(r.tipo === 'simples' || r.tipo === 'variacoes') && (
+            <EditorAtacado
+              faixas={r.atacado ?? []}
+              mudar={(atacado) => muda({ atacado })}
+              erro={erro('atacado')}
+            />
+          )}
 
           {gtinValido(r.gtin) && r.precoCentavos > 0 && (
             <div className="banner-info bg-azul-nevoa text-azul-escuro" role="status">

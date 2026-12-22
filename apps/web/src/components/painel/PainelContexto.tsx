@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { useAdmin } from '@/stores/admin';
+import { useAtacado } from '@/stores/atacado';
+import { usePerguntas } from '@/stores/perguntas';
 import { useLogos } from '@/stores/logos';
 import { usePainel } from '@/stores/painel';
 import type { Categoria, Loja, Produto } from '@/types/domain';
@@ -22,6 +24,8 @@ export function PainelProvider({ dados, children }: { dados: DadosLoja; children
     void usePainel.persist.rehydrate();
     void useAdmin.persist.rehydrate(); // análises e comissão decididas pela plataforma
     void useLogos.persist.rehydrate();
+    void useAtacado.persist.rehydrate();
+    void usePerguntas.persist.rehydrate();
   }, []);
   return <Ctx.Provider value={{ ...dados, categorias }}>{children}</Ctx.Provider>;
 }

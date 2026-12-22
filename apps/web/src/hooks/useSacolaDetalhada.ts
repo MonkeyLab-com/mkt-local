@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
+import { precoPorQuantidade, quantidadePorProduto } from '@/lib/regras/atacado';
 import { freteFinal } from '@/lib/regras/frete';
 import { precoKitAberto } from '@/lib/regras/kits';
 import { useTenant } from '@/components/providers/TenantProvider';
+import { comAtacadoSalvo, useAtacado } from '@/stores/atacado';
 import { useComprador } from '@/stores/comprador';
 import type { Categoria, ItemSacola, Loja, Produto } from '@/types/domain';
 
@@ -14,6 +16,8 @@ export interface LinhaSacola {
   categoria: Categoria;
   /** Preço de uma unidade da linha (kit aberto: soma dos escolhidos com desconto). */
   precoUnitario: number;
+  /** Unidades do produto somando todas as opções: é o que define a faixa de atacado. */
+  quantidadeDoProduto: number;
   /** Kit: o que vem dentro, para mostrar na sacola e no checkout. */
   itensDoKit: Array<{ nome: string; quantidade: number }>;
 }
@@ -31,6 +35,7 @@ export interface GrupoLoja {
 export function useSacolaDetalhada() {
   const tenant = useTenant();
   const itens = useComprador((s) => s.itens);
+  const atacado = useAtacado((s) => s.faixas);
   const [dados, setDados] = useState<{ produtos: Produto[]; lojas: Loja[]; categorias: Categoria[] } | null>(
     null,
   );
@@ -62,8 +67,11 @@ export function useSacolaDetalhada() {
   return useMemo(() => {
     if (!dados) return { carregando: true, grupos: [] as GrupoLoja[], subtotal: 0 };
     const grupos = new Map<string, GrupoLoja>();
+    const quantidades = quantidadePorProduto(itens);
     for (const item of itens) {
-      const produto = dados.produtos.find((p) => p.id === item.produtoId);
+      const original = dados.produtos.find((p) => p.id === item.produtoId);
+      const produto = original && comAtacadoSalvo(original, atacado);
+      const quantidadeDoProduto = quantidades[item.produtoId] ?? item.quantidade;
       const loja = produto && dados.lojas.find((l) => l.id === produto.lojaId);
       const categoria = produto && dados.categorias.find((c) => c.id === produto.categoriaId);
       if (!produto || !loja || !categoria) continue; // item que saiu do catálogo
@@ -83,12 +91,12 @@ export function useSacolaDetalhada() {
               })),
               produto.kit.descontoPercentual,
             )
-          : produto.precoCentavos;
-      g.linhas.push({ item, produto, categoria, precoUnitario, itensDoKit });
+          : precoPorQuantidade(produto, quantidadeDoProduto);
+      g.linhas.push({ item, produto, categoria, precoUnitario, quantidadeDoProduto, itensDoKit });
       g.subtotal += precoUnitario * item.quantidade;
       grupos.set(loja.id, g);
     }
     const lista = [...grupos.values()].map((g) => ({ ...g, frete: freteFinal(g.loja, g.subtotal) }));
     return { carregando: false, grupos: lista, subtotal: lista.reduce((a, g) => a + g.subtotal, 0) };
-  }, [dados, itens]);
+  }, [dados, itens, atacado]);
 }

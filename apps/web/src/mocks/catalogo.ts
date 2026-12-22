@@ -412,6 +412,10 @@ const PRODUTOS_CIANORTE: Produto[] = [
     marca: 'Linho Cru',
     caracteristicas: ['Algodão', 'Fabricação local'],
     precoCentavos: 2990,
+    atacado: [
+      { quantidadeMinima: 10, precoCentavos: 2490 },
+      { quantidadeMinima: 50, precoCentavos: 1990 },
+    ],
     disponibilidade: 'disponivel',
     vendidos: 260,
     emAlta: 5,
@@ -494,6 +498,10 @@ const PRODUTOS_CIANORTE: Produto[] = [
     marca: 'Vale Azul',
     caracteristicas: ['Algodão'],
     precoCentavos: 3490,
+    atacado: [
+      { quantidadeMinima: 12, precoCentavos: 2890 },
+      { quantidadeMinima: 50, precoCentavos: 2490 },
+    ],
     disponibilidade: 'disponivel',
     vendidos: 300,
     emAlta: 4,
@@ -523,6 +531,10 @@ const PRODUTOS_CIANORTE: Produto[] = [
     marca: 'Vale Azul',
     caracteristicas: ['Jeans', 'Fabricação local'],
     precoCentavos: 7490,
+    atacado: [
+      { quantidadeMinima: 10, precoCentavos: 6490 },
+      { quantidadeMinima: 30, precoCentavos: 5890 },
+    ],
     precoDeCentavos: 8990,
     disponibilidade: 'disponivel',
     vendidos: 305,
@@ -554,6 +566,10 @@ const PRODUTOS_CIANORTE: Produto[] = [
     marca: 'Constrular',
     caracteristicas: ['Uso externo'],
     precoCentavos: 3850,
+    atacado: [
+      { quantidadeMinima: 10, precoCentavos: 3490 },
+      { quantidadeMinima: 50, precoCentavos: 3190 },
+    ],
     disponibilidade: 'disponivel',
     vendidos: 930,
     emAlta: 6,

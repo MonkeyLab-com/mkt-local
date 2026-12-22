@@ -21,6 +21,7 @@ const PAGINAS = [
   '/painel/produtos/novo',
   '/painel/loja',
   '/painel/conversas',
+  '/painel/perguntas',
   '/admin',
   '/admin/lojas',
   '/admin/moderacao',

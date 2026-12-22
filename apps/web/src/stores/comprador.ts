@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { QTD_MAX_VAREJO } from '@/lib/regras/atacado';
 import type {
   ComponenteKit,
   Endereco,
@@ -73,8 +74,10 @@ interface Acoes {
     quantidade: number,
     rotulo: string,
     composicao?: ComponenteKit[],
+    /** Limite por item: 10 no varejo, maior no produto com atacado (§5.4). */
+    maximo?: number,
   ) => void;
-  alterarQuantidade: (chave: string, delta: number) => void;
+  definirQuantidade: (chave: string, quantidade: number, maximo?: number) => void;
   remover: (chave: string) => void;
   limparSacola: () => void;
   alternarFavorito: (produtoId: string) => boolean;
@@ -97,8 +100,6 @@ interface Acoes {
 
 export type EstadoComprador = Persistido & Efemero & Acoes;
 
-const QTD_MAX = 10;
-
 export const useComprador = create<EstadoComprador>()(
   persist(
     (set, get) => ({
@@ -118,7 +119,7 @@ export const useComprador = create<EstadoComprador>()(
       ultimoAdicionado: null,
       toast: null,
 
-      adicionar: (produtoId, opcao, quantidade, rotulo, composicao) =>
+      adicionar: (produtoId, opcao, quantidade, rotulo, composicao, maximo = QTD_MAX_VAREJO) =>
         set((s) => {
           // Kits abertos com escolhas diferentes viram linhas diferentes na sacola.
           const escolha = composicao
@@ -131,7 +132,9 @@ export const useComprador = create<EstadoComprador>()(
           const existe = s.itens.find((i) => i.chave === chave);
           const itens = existe
             ? s.itens.map((i) =>
-                i.chave === chave ? { ...i, quantidade: Math.min(QTD_MAX, i.quantidade + quantidade) } : i,
+                i.chave === chave
+                  ? { ...i, quantidade: Math.max(i.quantidade, Math.min(maximo, i.quantidade + quantidade)) }
+                  : i,
               )
             : [
                 ...s.itens,
@@ -139,18 +142,16 @@ export const useComprador = create<EstadoComprador>()(
                   chave,
                   produtoId,
                   opcao,
-                  quantidade: Math.min(QTD_MAX, quantidade),
+                  quantidade: Math.min(maximo, quantidade),
                   ...(composicao ? { composicao } : {}),
                 },
               ];
           return { itens, ultimoAdicionado: rotulo, sheet: 'sacola' };
         }),
-      alterarQuantidade: (chave, delta) =>
+      definirQuantidade: (chave, quantidade, maximo = QTD_MAX_VAREJO) =>
         set((s) => ({
           itens: s.itens.map((i) =>
-            i.chave === chave
-              ? { ...i, quantidade: Math.max(1, Math.min(QTD_MAX, i.quantidade + delta)) }
-              : i,
+            i.chave === chave ? { ...i, quantidade: Math.max(1, Math.min(maximo, quantidade)) } : i,
           ),
         })),
       remover: (chave) => set((s) => ({ itens: s.itens.filter((i) => i.chave !== chave) })),

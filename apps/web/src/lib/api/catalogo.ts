@@ -3,10 +3,12 @@
  * O parâmetro `cep` existe para o back-end calcular cobertura, frete e retirada.
  */
 import { CATALOGO } from '@/mocks/catalogo';
+import { COMENTARIOS_LOJAS } from '@/mocks/avaliacoes';
 import { CRIATIVOS, VAGAS } from '@/mocks/anuncios';
 import { TENANTS } from '@/mocks/tenants';
-import type { Categoria, CriativoAnuncio, Loja, Produto, Tenant } from '@/types/domain';
+import type { Categoria, ComentarioLoja, CriativoAnuncio, Loja, Produto, Tenant } from '@/types/domain';
 import { mock } from './http';
+import { faixasValidas } from '@/lib/regras/atacado';
 import { desconto } from '@/lib/regras/dinheiro';
 import { disponibilidadeKit, precoMinimoKitAberto } from '@/lib/regras/kits';
 import { agruparAtributos, possuiAtributos, type GrupoAtributo } from '@/lib/regras/atributos';
@@ -96,7 +98,7 @@ function facetas(t: string, lista: Produto[]): Facetas {
 }
 
 export type Ordem = 'vendidos' | 'menor' | 'desconto';
-export type Filtro = 'hoje' | 'retirada' | 'oficial';
+export type Filtro = 'hoje' | 'retirada' | 'oficial' | 'atacado';
 
 function ordenar(lista: Produto[], ordem: Ordem = 'vendidos'): Produto[] {
   const l = [...lista];
@@ -109,6 +111,7 @@ function filtrar(t: string, lista: Produto[], filtro?: Filtro): Produto[] {
   const loja = (id: string) => cat(t).lojas.find((l) => l.id === id);
   if (filtro === 'hoje') return lista.filter((p) => /Hoje|Em 2/.test(loja(p.lojaId)?.prazo ?? ''));
   if (filtro === 'retirada') return lista.filter((p) => loja(p.lojaId)?.retirada);
+  if (filtro === 'atacado') return lista.filter((p) => faixasValidas(p).length > 0);
   if (filtro === 'oficial') return lista.filter((p) => loja(p.lojaId)?.selo === 'oficial');
   return lista;
 }
@@ -286,6 +289,9 @@ export const lojas = {
           .reduce((total, p) => total + p.vendidos, 0),
       })),
     ),
+  /** GET /v1/lojas/{id}/avaliacoes — comentários publicados, sem dados do comprador */
+  avaliacoes: (t: string, id: string): Promise<ComentarioLoja[]> =>
+    mock(cat(t).lojas.some((l) => l.id === id) ? (COMENTARIOS_LOJAS[id] ?? []) : []),
   /** GET /v1/lojas/{id} */
   obter: (t: string, id: string): Promise<{ loja: Loja; produtos: Produto[] } | null> => {
     const loja = cat(t).lojas.find((l) => l.id === id);

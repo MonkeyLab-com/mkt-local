@@ -4,15 +4,22 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useTenant } from '@/components/providers/TenantProvider';
 import { Icone } from '@/components/ui/Icone';
+import { SeletorQuantidade } from '@/components/ui/SeletorQuantidade';
+import { TabelaAtacado } from './TabelaAtacado';
+import {
+  faixasValidas,
+  precoPorQuantidade,
+  quantidadeMaxima,
+  quantidadePorProduto,
+} from '@/lib/regras/atacado';
 import { reais } from '@/lib/regras/dinheiro';
 import { cepAtendido, freteBase, podeRetirar } from '@/lib/regras/frete';
 import { escolhaValida, precoKitAberto } from '@/lib/regras/kits';
 import { tamanhoLegivel } from '@/lib/regras/posVenda';
 import { StatusDisponibilidade } from '@/components/ui/Basicos';
+import { comAtacadoSalvo, useAtacado } from '@/stores/atacado';
 import { useComprador } from '@/stores/comprador';
 import type { Loja, Produto } from '@/types/domain';
-
-const QTD_MAX = 10;
 
 /**
  * Parte interativa da página de produto: variação obrigatória, quantidade,
@@ -21,7 +28,7 @@ const QTD_MAX = 10;
  * também por acesso direto à URL (e o servidor revalida no checkout).
  */
 export function PainelCompra({
-  produto: p,
+  produto,
   loja,
   componentes = [],
 }: {
@@ -32,6 +39,9 @@ export function PainelCompra({
 }) {
   const tenant = useTenant();
   const router = useRouter();
+  const atacadoSalvo = useAtacado((s) => s.faixas);
+  const p = comAtacadoSalvo(produto, atacadoSalvo);
+  const naSacola = useComprador((s) => (s.hidratado && quantidadePorProduto(s.itens)[produto.id]) || 0);
   const [opcao, setOpcao] = useState<string | null>(null);
   const [qtd, setQtd] = useState(1);
   const [escolhidos, setEscolhidos] = useState<string[]>([]);
@@ -48,6 +58,9 @@ export function PainelCompra({
     .filter((c) => escolhidos.includes(c.id))
     .reduce((a, c) => a + c.precoCentavos, 0);
   const cep = useComprador((s) => (s.hidratado && s.cep) || tenant.cepPadrao);
+  const maximo = quantidadeMaxima(p);
+  const noAtacado = faixasValidas(p).length > 0;
+  const precoUnitario = precoPorQuantidade(p, qtd + naSacola);
   const { adicionar, avisar, abrir } = useComprador.getState();
 
   const naCidade = cepAtendido(tenant, cep);
@@ -71,7 +84,7 @@ export function PainelCompra({
       avisar(`Escolha ${p.variacao.nome.toLowerCase()} antes de adicionar.`);
       return;
     }
-    adicionar(p.id, opcao, qtd, opcao ? `${p.nome} (${opcao})` : p.nome);
+    adicionar(p.id, opcao, qtd, opcao ? `${p.nome} (${opcao})` : p.nome, undefined, maximo);
     if (irParaSacola) router.push('/sacola');
   };
 
@@ -153,16 +166,15 @@ export function PainelCompra({
         </div>
       )}
 
+      <TabelaAtacado produto={p} quantidade={qtd} naSacola={naSacola} />
+
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="quantidade" aria-label="Quantidade">
-          <button type="button" aria-label="Diminuir" onClick={() => setQtd((q) => Math.max(1, q - 1))}>
-            <Icone nome="minus" />
-          </button>
-          <span aria-live="polite">{qtd}</span>
-          <button type="button" aria-label="Aumentar" onClick={() => setQtd((q) => Math.min(QTD_MAX, q + 1))}>
-            <Icone nome="plus" />
-          </button>
-        </div>
+        <SeletorQuantidade valor={qtd} maximo={maximo} digitavel={noAtacado} mudar={setQtd} />
+        {noAtacado && qtd > 1 && (
+          <span className="text-sm text-grafite-2" aria-live="polite">
+            {qtd} × {reais(precoUnitario)} = <b className="text-marinho">{reais(precoUnitario * qtd)}</b>
+          </span>
+        )}
         <button
           type="button"
           className="btn btn-primary btn-lg flex-1"
@@ -254,7 +266,7 @@ export function PainelCompra({
             {p.precoDeCentavos ? <s>{reais(p.precoDeCentavos)}</s> : ' '}
           </span>
           <b className="font-titulo text-xl text-marinho">
-            {reais(kitAberto && escolhidos.length ? precoKit : p.precoCentavos)}
+            {reais(kitAberto && escolhidos.length ? precoKit : precoUnitario)}
           </b>
         </div>
         <button type="button" className="btn btn-primary" disabled={bloqueado} onClick={() => comprar(false)}>

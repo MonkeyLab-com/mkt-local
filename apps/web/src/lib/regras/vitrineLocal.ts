@@ -1,4 +1,5 @@
 import { desconto } from '@/lib/regras/dinheiro';
+import { faixasValidas } from '@/lib/regras/atacado';
 import { disponibilidadePublica } from '@/lib/regras/disponibilidade';
 import { agruparAtributos, possuiAtributos } from '@/lib/regras/atributos';
 import type { Facetas, Filtro, FiltrosLaterais, Ordem } from '@/lib/api';
@@ -23,6 +24,7 @@ export function produtoDaEdicao(
     subcategoriaId: r.subcategoriaId,
     precoCentavos: r.precoCentavos,
     precoDeCentavos: r.precoDeCentavos,
+    atacado: r.atacado ?? anterior?.atacado,
     disponibilidade: item
       ? item.indisponivelManual
         ? 'indisponivel'
@@ -93,7 +95,9 @@ export function filtrarProdutos(
           ? /Hoje|Em 2/.test(loja?.prazo ?? '')
           : rapido === 'retirada'
             ? !!loja?.retirada
-            : loja?.selo === 'oficial'))
+            : rapido === 'atacado'
+              ? faixasValidas(p).length > 0
+              : loja?.selo === 'oficial'))
     );
   });
   return filtrados.sort((a, b) =>

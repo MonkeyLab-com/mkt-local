@@ -79,7 +79,7 @@ O repositório é uma **demonstração de front-end**. Não há back-end, banco,
 | E-mail, WhatsApp e notificações | Não são enviados | **[PENDENTE: PO-09]** |
 | Seguir loja, convidar equipe, exportar ou excluir dados | Só mostram confirmação na tela | Serviço real |
 
-Decisões do painel e do admin que **ainda não chegam à vitrine do comprador**: suspensão e selo de outras lojas (a suspensão já vale no Perto de mim), raio máximo e horário de corte da logística, pausa manual de estoque e compra de produto criado no painel.
+Decisões do painel e do admin que **ainda não chegam à vitrine do comprador**: suspensão e selo de outras lojas (a suspensão já vale no Perto de mim), raio máximo e horário de corte da logística, pausa manual de estoque e compra de produto criado no painel. As faixas de atacado chegam (§13.27).
 
 ### 1.4 Glossário
 
@@ -160,7 +160,7 @@ Valores da identidade **Cianorte Tem** (guardada para o lançamento; é também 
 - **Home**, nesta ordem: carrossel patrocinado (H1), atalhos de categoria, faixa de confiança, sugestões das buscas recentes (se permitidas), **Mais vendidos**, anúncio em faixa (M1), **Melhores preços** (com produto patrocinado C1), vitrine "Direto das confecções" (identidade local), **Em alta** (1º item patrocinado), dupla de anúncios (M2), **Lojas da cidade** e chamada para lojistas.
 - Cada **categoria** tem página própria com a mesma lógica: banner de topo (K1), subcategorias, Mais vendidos, Melhores preços, todos os produtos com filtros e anúncio lateral (L1).
 - **Categorias atuais:** Moda e vestuário · Casa e construção · Cama, mesa e banho · Móveis e decoração · Mercado · Celulares e eletrônicos · Esporte e lazer · Beleza e saúde · Infantil · Livros e digitais · Pet.
-- **Ordenação:** mais vendidos (padrão), menor preço, maior desconto. **Filtros rápidos:** chega hoje, retirada na loja, lojas oficiais.
+- **Ordenação:** mais vendidos (padrão), menor preço, maior desconto. **Filtros rápidos:** chega hoje, retirada na loja, lojas oficiais, atacado.
 - **Filtros laterais:** subcategoria, preço, marca, loja, característica e atributos (ex.: Material, Tamanho), com contagem. Dentro de um atributo, as opções somam (OU); entre atributos diferentes, restringem (E); características marcadas precisam existir todas no produto. Ficam na URL e podem ser compartilhados (§13.8 e §13.16).
 - **Busca** por nome do produto, categoria ou loja. A página de busca não é indexada.
 - **Sugestões das buscas recentes:** aparecem na home e na sacola só para quem aceitou todos os cookies, inclusive visitantes. O navegador guarda até 32 IDs de produtos por cidade (até 12 por busca), nunca o texto digitado, e mostra até 8. Ficam de fora produto indisponível, já na sacola ou já comprado. "Limpar buscas recentes" ou revogar os cookies apaga tudo (§13.26).
@@ -187,6 +187,18 @@ Valores da identidade **Cianorte Tem** (guardada para o lançamento; é também 
 - Galeria de até 20 mídias, na ordem do lojista; a 1ª é a capa.
 - Mostrar sempre a identificação do fornecedor: nome, CNPJ e endereço da loja (Decreto 7.962/2013).
 - Mostrar frete estimado, retirada e direito de arrependimento na própria página.
+- **Atacado [DECIDIDO pelo PO 22/12/2026]:** a loja pode vender qualquer produto também no atacado, com preço menor a partir de uma quantidade. O varejo continua valendo. **[PROPOSTA]** nos detalhes:
+    - até 3 faixas por produto; quantidade mínima de 2 a 999; cada faixa com quantidade maior e preço menor que a anterior, sempre abaixo do preço de venda;
+    - o preço da faixa vale para **todas** as unidades do produto na compra, e as opções somam (5 do P + 5 do M = 10);
+    - qualquer comprador pode comprar no atacado, sem CNPJ; kit e digital ficam fora;
+    - comissão, frete e frete grátis seguem as mesmas regras, sobre o valor com o preço de atacado.
+- **Avaliação da loja na página do produto [DECIDIDO pelo PO 22/12/2026]:** média, quantidade de avaliações, itens vendidos e comentários recentes. É a nota da **loja**, não do produto, e o texto diz isso.
+- **Perguntas para a loja [DECIDIDO pelo PO 22/12/2026]:** o comprador pergunta na página do produto; quando a loja responde, a pergunta e a resposta ficam visíveis para todos. **[PROPOSTA]** nos detalhes:
+    - perguntar exige conta de comprador; ler não exige;
+    - sem resposta, só quem perguntou vê; a loja vê no painel;
+    - o nome de quem perguntou nunca aparece, nem para a loja;
+    - pergunta de 5 a 500 caracteres, resposta até 1000, uma resposta por pergunta, sem edição;
+    - telefone, e-mail e link são recusados nos dois textos, porque ficam públicos.
 - **Selos [DECIDIDO no PRD]:**
     - **Loja oficial:** registro de marca + cartão CNPJ + contrato social, sem volume mínimo.
     - **Indicada:** automática, com ≥ 100 pedidos em um dia; mantém com média diária ≥ 100 nos últimos 6 meses (revisão semestral).
@@ -194,7 +206,7 @@ Valores da identidade **Cianorte Tem** (guardada para o lançamento; é também 
 ### 5.4 Sacola e checkout (PRD-06)
 - O visitante monta a sacola e pode abrir o checkout sem conta. **O login e o cadastro acontecem no checkout**, no bloco Contato, com a sacola e o endereço já digitado mantidos. A identificação é obrigatória para avançar ao pagamento.
 - Sacola **multiloja**, agrupada por loja. Frete por loja. Cada loja escolhe entrega ou retirada separadamente.
-- Até 10 unidades por item. Adicionar abre a sacola lateral. Kits abertos com escolhas diferentes são itens diferentes.
+- Até 10 unidades por item no varejo; até 999 em produto com atacado **[PROPOSTA]**. Adicionar abre a sacola lateral. Kits abertos com escolhas diferentes são itens diferentes.
 - Checkout em 3 etapas: **Entrega → Pagamento → Revisão**, com o resumo (miniaturas, quantidades, subtotal, frete e total) sempre à vista.
 - **Para avançar da Entrega:** estar identificado, todas as lojas atenderem o endereço e, se houver entrega, CEP, rua, número e bairro preenchidos. Pedido só com retirada ou só digital não exige endereço. O frete só entra no total quando o endereço está completo.
 - CPF para a nota fiscal na etapa Pagamento. Cada loja emite a nota da sua parte.
@@ -334,7 +346,7 @@ Detalhes de tela em §13.23.
 
 | Muda **na hora** | Vai para a **moderação** |
 | --- | --- |
-| Preço, preço "de", estoque (inclusive por opção), estoque mínimo | Nome, fotos, descrição, categoria; **[PROPOSTA]** marca, características, atributos, variações, composição do kit e arquivo digital |
+| Preço, preço "de", preço de atacado, estoque (inclusive por opção), estoque mínimo | Nome, fotos, descrição, categoria; **[PROPOSTA]** marca, características, atributos, variações, composição do kit e arquivo digital |
 
 - Produto novo só aparece depois de aprovado. Durante a análise de uma alteração, a vitrine mostra a versão publicada.
 - Aprovar conteúdo **não restaura** preço ou estoque antigos. Reprovar mantém a versão publicada e mostra o motivo ao lojista.
@@ -346,6 +358,7 @@ Detalhes de tela em §13.23.
 | Descrição | Até 2000 caracteres |
 | Características | Até 10 |
 | Preço | Maior que zero; o preço "de" precisa ser maior que o de venda |
+| Atacado | Opcional; até 3 faixas de quantidade e preço (§5.3) |
 | SKU | Único por loja, até 40 letras, números, ponto, hífen ou sublinhado; cada opção de variação tem o seu |
 | GTIN/EAN | Opcional, com dígito verificador |
 | Variações | Ao menos 2 opções com nomes diferentes |
@@ -371,6 +384,7 @@ Detalhes de tela em §13.23.
 - Filtros: Todos, A separar, Concluídos. A loja vê e avança só os seus subpedidos, seguindo §5.6.
 - Pedido sem pagamento confirmado ou em análise administrativa não avança.
 - Conversas: só as dos subpedidos da própria loja, com contagem de não lidas (§5.8).
+- **Perguntas:** as feitas nos produtos da loja, separadas em sem resposta (mais antiga primeiro) e respondidas. Responder publica na página do produto (§5.3). As sem resposta aparecem no bloco de atenção da Visão geral.
 
 ### 7.7 Financeiro
 - Vendas, comissão, taxa, líquido e extrato por pedido, por mês.
@@ -422,10 +436,30 @@ Detalhes de tela em §13.11, §13.15 (categorias), §13.16 e §13.18 (telas de a
     - **Planilha:** CSV com as colunas `sku` e `quantidade`, separadas por `;` ou `,`. A quantidade (inteira, não negativa) **substitui** o saldo. SKU desconhecido, repetido ou vazio, ou quantidade inválida, recusa o arquivo inteiro. O painel também exporta o CSV.
     - **API aberta:** o sistema da loja empurra o saldo.
 - **Reserva de segurança:** unidades de cada produto guardadas para o balcão. Hoje a loja define um valor único, aplicado a todos os seus produtos.
-    - Disponível para venda = saldo − reserva − reservas de pedidos não entregues.
+    - Disponível para venda = saldo − reserva de segurança − reservas ativas (sacolas e pedidos ainda não baixados).
 - **Pausar a venda** deixa o produto Indisponível sem apagar o saldo. Zerar ou pausar não exclui o cadastro.
 - Kit e produto digital não têm estoque próprio.
-- **Reserva de estoque no checkout:** ao criar o pedido, reservar; ao confirmar o pagamento, baixar; ao expirar ou cancelar, liberar. Kits e itens avulsos somam a demanda por produto. Compra concorrente **não gera saldo negativo** (lock/transação).
+- **Reserva de estoque na sacola [DECIDIDO pelo PO 22/12/2026]:** o produto é reservado quando entra na sacola, não mais só ao criar o pedido. **Ainda não existe:** depende do back-end; na demonstração a sacola não reserva nada.
+
+| Momento | O que o servidor faz |
+| --- | --- |
+| Adicionar ou aumentar | Reserva a quantidade na mesma transação que confere o disponível. Sem quantidade suficiente, recusa e não reserva parte |
+| Diminuir ou remover | Libera a diferença na hora |
+| Prazo vencido | Libera; o item continua na sacola como "reserva vencida" e o servidor tenta reservar de novo quando a pessoa voltar |
+| Criar o pedido | A reserva da sacola **vira** a do pedido (nunca conta duas vezes) e passa a valer até o prazo do pagamento |
+| Pagamento confirmado | Baixa o saldo e encerra a reserva |
+| Pagamento vencido ou pedido cancelado | Libera |
+
+Regras da reserva:
+
+- **[PROPOSTA] Prazo:** 30 minutos por sacola, renovado quando a pessoa altera a sacola ou entra no checkout, até no máximo 2 horas desde a primeira reserva. Depois disso, só continua reservado o que virou pedido.
+- **Não gera saldo negativo:** reserva e baixa são atômicas (transação com lock ou atualização condicional por SKU). Repetir a mesma requisição não reserva duas vezes (`Idempotency-Key`).
+- Kits reservam os componentes; kits e itens avulsos somam a demanda por produto. Digital não reserva.
+- O comprador nunca vê o número: a recusa diz só que não há essa quantidade. Repetir quantidades para descobrir o saldo é barrado pelo limite de requisições.
+- Visitante também reserva (sessão anônima). Ao entrar na conta, a reserva acompanha a sacola, sem duplicar.
+- **[PROPOSTA] Contra abuso:** limite de reservas ativas por sessão e por IP, e teto de unidades reservadas sem pedido por produto, para uma sacola de atacado não travar a loja.
+- Venda no balcão que derrube o saldo abaixo do reservado: vale o saldo da loja; a reserva de sacola mais recente cai primeiro e a pessoa é avisada.
+- Vencimento por tarefa periódica **e** na leitura do disponível, para não depender só da tarefa.
 - Um SKU é único por loja. O lojista usa o **mesmo SKU** do sistema da loja física.
 - **Endpoints** (autenticação por chave da API da loja, `Authorization: Bearer`):
 
@@ -501,8 +535,8 @@ Detalhes de tela em §13.11, §13.15 (categorias), §13.16 e §13.18 (telas de a
 | Plataforma | `Tenant`, `Categoria`, `Subcategoria`, `ConfigTelaAcesso`, `Auditoria` |
 | Pessoas | `Usuario`, `Consentimento`, `Endereco`, `Favorito` |
 | Lojas | `Empresa`, `Estabelecimento` (unidade, com atividade e ponto no mapa), `MembroEquipe`, `DocumentoEmpresa`, `Selo`, `ModuloVitrine`, `AvaliacaoLoja` |
-| Catálogo | `Produto`, `Variacao`, `AtributoProduto`, `ComponenteKit`, `Midia`, `ArquivoDigital`, `ModeracaoConteudo` |
-| Estoque | `Estoque` (por SKU/unidade), `MovimentoEstoque`, `ReservaEstoque`, `ChaveApi`, `WebhookEndpoint`, `EntregaWebhook` |
+| Catálogo | `Produto`, `FaixaAtacado`, `PerguntaProduto`, `Variacao`, `AtributoProduto`, `ComponenteKit`, `Midia`, `ArquivoDigital`, `ModeracaoConteudo` |
+| Estoque | `Estoque` (por SKU/unidade), `MovimentoEstoque`, `ReservaEstoque` (SKU, quantidade, sacola ou pedido, situação `ativa`/`convertida`/`liberada`/`vencida`, vence em), `ChaveApi`, `WebhookEndpoint`, `EntregaWebhook` |
 | Compra | `Sacola`, `ItemSacola`, `Pedido`, `Subpedido`, `ItemPedido`, `EventoPedido`, `AnaliseAdministrativa`, `Pagamento`, `EventoPagamento`, `Repasse`, `Download` |
 | Conversa | `Conversa` (uma por subpedido), `Mensagem` |
 | Publicidade | `VagaAnuncio`, `TabelaPrecoVaga`, `Lance`, `Campanha`, `CriativoAnuncio` |
@@ -522,9 +556,11 @@ Detalhes de tela em §13.11, §13.15 (categorias), §13.16 e §13.18 (telas de a
 | Home | `GET /v1/vitrine/home` (seções + anúncios ativos por vaga), `GET /v1/vitrine/letreiro` |
 | Categoria | `GET /v1/categorias`, `GET /v1/categorias/{id}/vitrine?ord=&f=&cep=` |
 | Busca | `GET /v1/produtos?q=&cat=&ord=&cep=&pagina=` |
-| Produto | `GET /v1/produtos/{id}?cep=` (inclui disponibilidade, frete e retirada para o CEP) |
+| Produto | `GET /v1/produtos/{id}?cep=` (inclui faixas de atacado, disponibilidade, frete e retirada para o CEP) |
+| Perguntas | `GET /v1/produtos/{id}/perguntas` (respondidas e as da própria pessoa), `POST /v1/produtos/{id}/perguntas`, `GET /v1/painel/perguntas`, `POST /v1/painel/perguntas/{id}/resposta` |
+| Avaliações | `GET /v1/lojas/{id}/avaliacoes` (média, total e comentários, sem dados do comprador) |
 | Loja | `GET /v1/lojas`, `GET /v1/lojas/{id}` |
-| Sacola | `GET/PUT /v1/sacola` (por sessão anônima; funde com a do usuário no login) |
+| Sacola | `GET /v1/sacola`, `POST /v1/sacola/itens`, `PATCH/DELETE /v1/sacola/itens/{chave}` (por sessão anônima; funde com a do usuário no login). Cada escrita reserva ou libera estoque e devolve `reservadoAte`; sem estoque, `409 ESTOQUE_INSUFICIENTE`, sem o saldo (§8) |
 | Checkout | `POST /v1/checkout/cotacao`, `POST /v1/pedidos` (Idempotency-Key) |
 | Pagamento | `POST /v1/pedidos/{id}/pagamento`, `POST /v1/webhooks/pagamento` |
 | Conta | `POST /v1/auth/cadastro`, `POST /v1/auth/entrar`, `POST /v1/auth/sair`, `GET /v1/me`, `GET /v1/me/pedidos`, `POST /v1/me/privacidade/exportar`, `POST /v1/me/privacidade/excluir` |
@@ -561,6 +597,9 @@ Detalhes de tela em §13.11, §13.15 (categorias), §13.16 e §13.18 (telas de a
 | Jurídico | Textos de termos, privacidade e contrato do lojista; nome do encarregado (DPO) |
 | Operadora | Razão social, CNPJ e endereço exibidos no rodapé |
 | Selo Indicada | Confirmar 100 pedidos em um dia (um documento antigo falava em 200, §16) |
+| Reserva na sacola | Confirmar o prazo (30 min, máximo de 2 h) e os limites contra abuso (§8) |
+| Atacado | Se haverá loja ou produto **só** no atacado, pedido mínimo por loja e preço exclusivo para CNPJ (§5.3) |
+| Perguntas | Denúncia e moderação, aviso ao comprador quando a loja responder (PO-09) e prazo de resposta (§5.3) |
 | Outras cidades | Destaque local da home, cores e associação de Maringá |
 | Infraestrutura | Provedor da VPS, backup, monitoramento e CI/CD de deploy (§14) |
 
@@ -611,7 +650,7 @@ Implementação e histórico de decisões, em ordem de data. As regras de negóc
 - **Comprador:** `/`, `/categorias`, `/c/[categoria]`, `/p/[produto]`, `/loja/[loja]`, `/lojas`, `/busca`, `/ofertas`, `/sacola`, `/checkout`, `/pedido/[id]`, `/pedido/[id]/chat/[sub]`, `/conta/[aba]` (`dados`, `pedidos`, `downloads`, `conversas`, `anuncios`, `enderecos`, `favoritos`, `privacidade`; `/conta` → `/conta/dados`), `/classificados`, `/perto`, `/termos`, `/privacidade`, `/vender`, `/offline`.
 - **Acesso:** `/entrar`, `/cadastro`, `/lojista/entrar`, `/lojista/cadastro`.
 - **Admin:** `/admin`, `/admin/lojas` (`?aba=cadastros|lojas|filiais`), `/admin/categorias`, `/admin/moderacao`, `/admin/pedidos` (`?f=todos|abertos|analise|concluidos`), `/admin/financeiro`, `/admin/acesso`, `/admin/acesso/editor` (`?tela=`), `/admin/regras`, `/admin/auditoria`.
-- **Painel:** `/painel`, `/painel/pedidos`, `/painel/conversas`, `/painel/produtos`, `/painel/produtos/novo`, `/painel/produtos/[id]`, `/painel/estoque`, `/painel/anuncios` (`?vaga=`), `/painel/anuncios/arte/[id]`, `/painel/financeiro`, `/painel/vitrine`, `/painel/loja`, `/painel/equipe`, `/painel/cadastro`.
+- **Painel:** `/painel`, `/painel/pedidos`, `/painel/conversas`, `/painel/perguntas`, `/painel/produtos`, `/painel/produtos/novo`, `/painel/produtos/[id]`, `/painel/estoque`, `/painel/anuncios` (`?vaga=`), `/painel/anuncios/arte/[id]`, `/painel/financeiro`, `/painel/vitrine`, `/painel/loja`, `/painel/equipe`, `/painel/cadastro`.
 - **Só desenvolvimento e demo:** `/dev/tokens`.
 - **Renderização por rota:** home, categorias e lojas em ISR (5 min); produto em ISR (60 s, pré-gerado por cidade); loja em ISR (5 min); categoria, busca e ofertas renderizadas no servidor a cada requisição, porque ordenação e filtros vêm da URL (`?ord=vendidos|menor|desconto&f=hoje|retirada|oficial`). Os filtros são links: funcionam sem JavaScript e podem ser compartilhados.
 - **SEO:** título, descrição e canonical por página; dados estruturados `WebSite` (home), `Product` com `Offer` e disponibilidade (produto) e `Store` (loja). O JSON-LD escapa `<` porque os textos vêm do lojista (proteção contra XSS). A busca não é indexada (`noindex`).
@@ -733,7 +772,7 @@ Implementação e histórico de decisões, em ordem de data. As regras de negóc
     - **[PROPOSTA]** Limites de arquivo: foto JPG/PNG/WebP até 10 MB; vídeo MP4/WebM até 50 MB; arquivo digital até 200 MB.
     - **Prévia** do que o comprador vê ("Disponível" / "Últimas unidades", com a reserva de segurança), sem mostrar o número.
 - **Moderação (§7.3):** ao salvar, a tela diz o que "vale na hora" e o que "vai para a moderação".
-    - Preço, preço "de", estoque e estoque mínimo (inclusive o saldo de cada opção) valem na hora.
+    - Preço, preço "de", preço de atacado, estoque e estoque mínimo (inclusive o saldo de cada opção) valem na hora.
     - Nome, descrição, categoria, marca, características, mídias e **[PROPOSTA]** opções de variação, composição do kit e arquivo digital vão para análise. Até a aprovação, a vitrine mostra a versão publicada.
     - Aprovar o conteúdo **não restaura** preço nem estoque antigos (`aplicarAprovacao`).
     - Voltar o conteúdo ao publicado cancela a análise. Produto novo só aparece depois de aprovado. "Simular aprovação" só no modo demo.
@@ -1041,6 +1080,22 @@ Implementação e histórico de decisões, em ordem de data. As regras de negóc
 - No celular, o aviso de cookies fica no fluxo das telas de acesso e do checkout para manter os botões dos formulários clicáveis.
 - Em Classificados, Mínimo e Máximo aparecem logo abaixo de Serviços e Produtos. No desktop, a sombra das curvas da aba Marketplace é recortada para não invadir o degradê do banner.
 - Buscas recentes geram sugestões na home e na sacola com os cookies opcionais aceitos, inclusive para visitantes. O navegador guarda até 32 IDs de produtos por cidade, sem guardar o texto digitado. Produtos indisponíveis, já na sacola ou em pedidos pagos ficam fora das sugestões. Limpar as buscas ou revogar a permissão apaga os IDs salvos.
+
+### 13.27 Atacado, avaliação da loja e perguntas no produto (22/12/2026)
+
+Regras em §5.3, §5.4, §7.3, §7.6 e §8. Aqui, só a implementação.
+
+- **Atacado:** `Produto.atacado` guarda as faixas; a conta fica em `lib/regras/atacado.ts` e é aplicada em `useSacolaDetalhada`, então sacola, sacola lateral, checkout e pedido usam o mesmo preço. O pedido guarda o preço unitário pago.
+    - Editor: "Vender no atacado" em Preço e estoque (`EditorAtacado.tsx`). Vale na hora, sem moderação.
+    - Página do produto: tabela "Compre mais e pague menos" com a faixa atual, contando o que já está na sacola. Com atacado, a quantidade pode ser digitada (`SeletorQuantidade.tsx`).
+    - Cartão mostra "Atacado: R$ X a partir de N un."; filtro rápido `f=atacado` em categoria e ofertas (a busca não tem filtros rápidos).
+    - As faixas salvas no painel ficam em `ct-atacado-v1` (`stores/atacado.ts`) e valem na página do produto e na sacola do mesmo navegador. Os cartões da home e da busca vêm do servidor e continuam com as faixas do catálogo. O preço de venda editado no painel segue sem chegar à página do produto.
+    - Se o preço de venda ficar abaixo de uma faixa, a faixa é ignorada: o atacado nunca custa mais que o varejo.
+    - Exemplos: p4, p7, p29 e p31.
+- **Avaliação da loja:** `AvaliacaoDaLoja` (`AvaliacoesLoja.tsx`), com comentários fictícios em `mocks/avaliacoes.ts`. A nota não entra nos dados estruturados do produto, porque não é do produto.
+- **Perguntas:** `PerguntasProduto.tsx`, `/painel/perguntas` (`PerguntasLojista.tsx`), regras em `lib/regras/perguntas.ts` e estado em `ct-perguntas-v1`. Só no navegador: outro aparelho não vê.
+- **Reserva na sacola:** só a regra (§8) e o contrato (§11). Nenhum código.
+- **Testes:** `atacado.test.ts`, `perguntas.test.ts` e `e2e/atacado-perguntas.spec.ts`; `/painel/perguntas` entrou na checagem de acessibilidade.
 
 ## 14. Infraestrutura **[DECIDIDO 18/11/2026]**
 

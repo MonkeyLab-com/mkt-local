@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { VAGAS } from '@/mocks/anuncios';
 import { useAdmin } from './admin';
+import { useAtacado } from './atacado';
 import { CATALOGO } from '@/mocks/catalogo';
 import { PAINEL_DEMO } from '@/mocks/painel';
 import { limitarQuantidade, lanceMinimo, UNIDADES, type UnidadeTempo } from '@/lib/regras/anuncios';
@@ -320,6 +321,7 @@ export const usePainel = create<Persistido & Acoes>()(
         const e = novo
           ? { editoriais: ['produto novo'], imediatas: [], atual: rascunho, emAnalise: rascunho }
           : aplicarEdicao(publicado, rascunho);
+        if (!novo) useAtacado.getState().definir(id, e.atual.atacado ?? []); // preço vale na hora na vitrine
         set((s) => ({
           edicoes: {
             ...s.edicoes,
